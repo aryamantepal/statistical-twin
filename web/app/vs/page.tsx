@@ -7,10 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/**
- * Serves every /vs/<a>/<b> pair that isn't prerendered: vercel.json rewrites those URLs here, and the
- * client reads the slugs from the address bar and loads the data in the browser.
- */
+/** Bare /vs. Pairs live at /vs/<a>/<b>, which renders any pair on demand. */
 export default function Page() {
   return <VsApp />;
 }

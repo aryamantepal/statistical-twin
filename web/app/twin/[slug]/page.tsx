@@ -4,7 +4,8 @@ import TwinApp from "@/components/TwinApp";
 import { label, shortSeason } from "@/lib/data";
 import { core, prerenderedSlugs } from "@/lib/server-data";
 
-export const dynamicParams = false;
+// Seasons outside prerenderedSlugs() render on their first request and are cached from then on.
+export const dynamicParams = true;
 
 type Props = { params: Promise<{ slug: string }> };
 

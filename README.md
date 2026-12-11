@@ -19,7 +19,7 @@ distance 1.30; the reel's names come back, in a slightly different order. See
 
 - `pipeline/`: Python (uv). Downloads the data, links players across sources, computes
   percentiles, z-scores, neighbours, isolation and map coordinates, then exports static JSON.
-- `web/`: Next.js (App Router, TypeScript), a static export. You can search a season and see
+- `web/`: Next.js (App Router, TypeScript). You can search a season and see
   its twins, a percentile dot-plot against any twin, the 2D map, a radial "distance from X" view
   and its isolation stat.
 
@@ -174,17 +174,23 @@ goes to `web/public/data/*.json` (columnar, about 1.5 MB gzipped per model) and
 cd web
 pnpm install
 pnpm dev        # http://localhost:3000
-pnpm build      # static export in web/out
+pnpm build      # production build in web/.next
+pnpm start      # serve that build
 ```
 
 **Vercel, standalone.** Import the repo and set **Root Directory** to `web`. Next.js is detected
-automatically, and the app is fully static (`output: "export"`). The committed
-`web/public/data/` files are the dataset, so Vercel never runs the pipeline.
+automatically. The committed `web/public/data/` files are the dataset, so Vercel never runs the
+pipeline. Only `main` deploys; `ignoreCommand` in `web/vercel.json` skips every other branch.
+
+The build prerenders `/twin/<slug>` pages and their share images for the 100 most-minutes seasons,
+plus each one's nearest-twin `/vs` page. Every other `/twin` page, share image and `/vs` pair
+renders in a Vercel Function on its first visit and is cached until the next deploy. Set
+`TWIN_PAGE_LIMIT` to prerender a different number of seasons (`0` for none).
 
 **Under aryamantepal.com/statistical-twin.** Build with `NEXT_PUBLIC_BASE_PATH=/statistical-twin`
-(set it as a Vercel environment variable). Then either deploy this project and add a rewrite from
-the main site (`/statistical-twin/:path*` → `https://<this-project>.vercel.app/statistical-twin/:path*`),
-or copy `web/out/` into the main site's static directory.
+(set it as a Vercel environment variable), deploy this project, and add a rewrite from the main site
+(`/statistical-twin/:path*` → `https://<this-project>.vercel.app/statistical-twin/:path*`). The app
+is no longer a static export, so it can't be copied into another site's static directory.
 
 To refresh the data: re-run `uv run twin build` and commit `web/public/data/`.
 
