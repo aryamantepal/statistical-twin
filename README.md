@@ -51,7 +51,7 @@ distance 1.30; the reel's names come back, in a slightly different order. See
    13-D distance, direction is taken from the map (up = more star, right = more creator), and
    rings sit at d = 2, 4, 6, 8.
 
-The pipeline builds three models, and the app switches between them:
+The pipeline builds three models plus a Champions League version of `core`, and the app switches between them:
 
 | Model | Metrics | Seasons | Size |
 |---|---|---|---|
