@@ -8,7 +8,10 @@ export type CoreIndex = { data: Dataset; slugs: string[]; bySlug: Map<string, nu
 
 let cached: CoreIndex | null = null;
 
-/** The core model, read from the committed JSON at build time. Never sent to the client. */
+/**
+ * The core model, read from the committed JSON on the server (at build time for prerendered pages, and
+ * in the function at request time for the rest). Never sent to the client.
+ */
 export function core(): CoreIndex {
   if (!cached) {
     const raw = readFileSync(join(process.cwd(), "public", "data", "core.json"), "utf8");
@@ -19,29 +22,31 @@ export function core(): CoreIndex {
   return cached;
 }
 
+// Seasons prerendered at build time when TWIN_PAGE_LIMIT is unset. Every other /twin page and card
+// renders on its first request and is then cached.
+const DEFAULT_PAGE_LIMIT = 100;
+
 /**
- * Rows that get a prerendered page and card. All of them unless TWIN_PAGE_LIMIT is set, in which case
- * only the first N most-minutes seasons (a cheap way to keep CI builds short).
+ * Rows that get a page and card at build time: the TWIN_PAGE_LIMIT most-minutes seasons (100 by
+ * default, 0 for none). The rest render on demand.
  */
 export function prerenderedSlugs(): string[] {
   const { data, slugs } = core();
-  const limit = Number(process.env.TWIN_PAGE_LIMIT ?? 0);
-  if (!limit) return slugs;
+  const limit = Number(process.env.TWIN_PAGE_LIMIT ?? DEFAULT_PAGE_LIMIT);
+  if (!limit) return [];
   const order = Array.from({ length: data.n }, (_, i) => i).sort((a, b) => data.minutes[b] - data.minutes[a]);
   return order.slice(0, limit).map((i) => slugs[i]);
 }
 
-/**
- * Canonical /vs pairs to prerender: each season's top-10 twins, deduped so A/B and B/A are one page
- * (the alphabetically smaller slug first, matching `vsPath`). Every other pair is served by the
- * client-side fallback on /vs.
- */
 // Pairs prerendered regardless of rank, so their links unfurl with a per-pair title.
 // Yamal 25/26 vs Messi 15/16 is the reel's comparison (5th in Yamal's twin list).
 const FEATURED_PAIRS: [string, string][] = [["lamine-yamal-2025-26", "lionel-messi-2015-16"]];
 
-// Each season's nearest twin only: Vercel builds pages on one worker, and top-3 would add ~25k pages
-// (about 20 minutes) to every build. Other pairs render through the client fallback.
+/**
+ * Canonical /vs pairs to prerender: each prerendered season's nearest twin, deduped so A/B and B/A are
+ * one page (the alphabetically smaller slug first, matching `vsPath`), plus FEATURED_PAIRS. Every other
+ * pair renders on its first request.
+ */
 export function prerenderedPairs(top = 1): { a: string; b: string }[] {
   const { data, slugs } = core();
   const subjects = new Set(prerenderedSlugs());

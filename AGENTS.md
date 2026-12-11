@@ -1,6 +1,6 @@
 # Agent notes
 
-Python pipeline in `pipeline/` (uv), static Next.js app in `web/` (pnpm). `web/AGENTS.md` has
+Python pipeline in `pipeline/` (uv), Next.js app in `web/` (pnpm). `web/AGENTS.md` has
 Next.js-specific notes; this file covers the whole repo.
 
 ## Before every commit
@@ -32,6 +32,7 @@ Commit messages, PRs and issues describe the change itself, not what inspired th
   `vercel api /v9/projects/statistical-twin -X PATCH -F rootDirectory=web`.
 - Only `main` deploys (`ignoreCommand` in `web/vercel.json` skips every other branch, PRs
   included). For a preview, run `vercel deploy` by hand from `web/`. `main` deploys to https://statistical-twin.aryamantepal.com (https://statistical-twin.vercel.app still works).
-- The site is a static export (`output: "export"`). The data lives in the committed
-  `web/public/data/*.json`, so Vercel never runs the pipeline. To refresh the data, run
-  `uv run twin build` in `pipeline/` and commit the JSON.
+- The build prerenders the 100 most-minutes `/twin` pages (`TWIN_PAGE_LIMIT`); every other `/twin`
+  page, share image and `/vs` pair renders on its first visit and is cached until the next deploy.
+  The data lives in the committed `web/public/data/*.json`, so Vercel never runs the pipeline. To
+  refresh the data, run `uv run twin build` in `pipeline/` and commit the JSON.

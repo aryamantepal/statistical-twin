@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import VsApp from "@/components/VsApp";
 import { label, shortSeason } from "@/lib/data";
 import { core, prerenderedPairs } from "@/lib/server-data";
 import { gapSentence, ordinal, pairStats, vsPath } from "@/lib/vs";
 
-export const dynamicParams = false;
+// Pairs outside prerenderedPairs() render on their first request and are cached from then on.
+export const dynamicParams = true;
 
 type Props = { params: Promise<{ a: string; b: string }> };
 
@@ -18,7 +18,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data: d, bySlug } = core();
   const i = bySlug.get(a);
   const j = bySlug.get(b);
-  if (i === undefined || j === undefined) return {};
+  // Not a core pair (a typo, or seasons only in another model's ?m=): VsApp sorts it out in the browser.
+  if (i === undefined || j === undefined) {
+    return { title: "Head to head · Statistical Twin", robots: { index: false } };
+  }
   const { distance, rankAB, rankBA } = pairStats(d, i, j);
   const title = `${d.player[i]} ${shortSeason(d.season[i])} vs ${d.player[j]} ${shortSeason(d.season[j])}: statistical twins`;
   const ranks =
@@ -40,9 +43,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params }: Props) {
-  const { a, b } = await params;
-  const { bySlug } = core();
-  if (!bySlug.has(a) || !bySlug.has(b)) notFound();
+export default function Page() {
   return <VsApp />;
 }
