@@ -182,8 +182,8 @@ pnpm start      # serve that build
 automatically. The committed `web/public/data/` files are the dataset, so Vercel never runs the
 pipeline. Only `main` deploys; `ignoreCommand` in `web/vercel.json` skips every other branch.
 
-The build prerenders `/twin/<slug>` pages and their share images for the 100 most-minutes seasons,
-plus each one's nearest-twin `/vs` page. Every other `/twin` page, share image and `/vs` pair
+The build prerenders `/twin/<slug>` pages for the 100 most-minutes seasons, plus each one's
+nearest-twin `/vs` page. Every other `/twin` page, every share image and every other `/vs` pair
 renders in a Vercel Function on its first visit and is cached until the next deploy. Set
 `TWIN_PAGE_LIMIT` to prerender a different number of seasons (`0` for none).
 

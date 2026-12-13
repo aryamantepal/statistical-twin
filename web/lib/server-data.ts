@@ -22,13 +22,13 @@ export function core(): CoreIndex {
   return cached;
 }
 
-// Seasons prerendered at build time when TWIN_PAGE_LIMIT is unset. Every other /twin page and card
-// renders on its first request and is then cached.
+// Seasons prerendered at build time when TWIN_PAGE_LIMIT is unset. Every other /twin page, and every
+// share card, renders on its first request and is then cached.
 const DEFAULT_PAGE_LIMIT = 100;
 
 /**
- * Rows that get a page and card at build time: the TWIN_PAGE_LIMIT most-minutes seasons (100 by
- * default, 0 for none). The rest render on demand.
+ * Rows that get a page at build time: the TWIN_PAGE_LIMIT most-minutes seasons (100 by default, 0
+ * for none). The rest render on demand.
  */
 export function prerenderedSlugs(): string[] {
   const { data, slugs } = core();
