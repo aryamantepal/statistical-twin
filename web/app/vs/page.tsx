@@ -7,7 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Bare /vs. Pairs live at /vs/<a>/<b>, which renders any pair on demand. */
+/**
+ * Serves every /vs/<a>/<b> pair that isn't prerendered: next.config.ts rewrites those URLs here, and
+ * the client reads the slugs from the address bar and loads the data in the browser.
+ */
 export default function Page() {
   return <VsApp />;
 }
