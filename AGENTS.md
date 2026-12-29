@@ -33,6 +33,7 @@ Commit messages, PRs and issues describe the change itself, not what inspired th
 - Only `main` deploys (`ignoreCommand` in `web/vercel.json` skips every other branch, PRs
   included). For a preview, run `vercel deploy` by hand from `web/`. `main` deploys to https://statistical-twin.aryamantepal.com (https://statistical-twin.vercel.app still works).
 - The build prerenders the 100 most-minutes `/twin` pages (`TWIN_PAGE_LIMIT`); every other `/twin`
-  page, every share image and every other `/vs` pair renders on its first visit and is cached until the next deploy.
+  page and every share image renders on its first visit and is cached until the next deploy. Every other `/vs`
+  pair is rewritten to the static `/vs` page: there are millions of them, and caching each one uses up ISR writes.
   The data lives in the committed `web/public/data/*.json`, so Vercel never runs the pipeline. To
   refresh the data, run `uv run twin build` in `pipeline/` and commit the JSON.

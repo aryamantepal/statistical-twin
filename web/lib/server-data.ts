@@ -45,7 +45,7 @@ const FEATURED_PAIRS: [string, string][] = [["lamine-yamal-2025-26", "lionel-mes
 /**
  * Canonical /vs pairs to prerender: each prerendered season's nearest twin, deduped so A/B and B/A are
  * one page (the alphabetically smaller slug first, matching `vsPath`), plus FEATURED_PAIRS. Every other
- * pair renders on its first request.
+ * pair is served by the client-side fallback on /vs.
  */
 export function prerenderedPairs(top = 1): { a: string; b: string }[] {
   const { data, slugs } = core();

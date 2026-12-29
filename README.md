@@ -183,8 +183,9 @@ automatically. The committed `web/public/data/` files are the dataset, so Vercel
 pipeline. Only `main` deploys; `ignoreCommand` in `web/vercel.json` skips every other branch.
 
 The build prerenders `/twin/<slug>` pages for the 100 most-minutes seasons, plus each one's
-nearest-twin `/vs` page. Every other `/twin` page, every share image and every other `/vs` pair
-renders in a Vercel Function on its first visit and is cached until the next deploy. Set
+nearest-twin `/vs` page. Every other `/twin` page and every share image renders in a Vercel Function
+on its first visit and is cached until the next deploy. Every other `/vs` pair is served by the static
+`/vs` page, which loads the data in the browser. `robots.txt` keeps crawlers out of `/vs/`. Set
 `TWIN_PAGE_LIMIT` to prerender a different number of seasons (`0` for none).
 
 **Under aryamantepal.com/statistical-twin.** Build with `NEXT_PUBLIC_BASE_PATH=/statistical-twin`
